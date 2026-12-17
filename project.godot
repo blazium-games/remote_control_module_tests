@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 remote_control/server_enabled=true
 remote_control/allow_eval=true
 remote_control/allow_runtime=false
+remote_control/token="test-ci-token"
 justamcp/tools/project_tools=true
 
 [rendering]

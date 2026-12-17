@@ -26,7 +26,17 @@ static func request(method: int, url: String, headers: PackedStringArray = Packe
 		if Time.get_ticks_msec() > deadline:
 			return {"code": 0, "body": "", "error": "connect timeout"}
 
-	err = client.request(method, path, headers, body)
+	var req_headers := PackedStringArray()
+	var has_auth := false
+	for h in headers:
+		req_headers.append(h)
+		if h.to_lower().begins_with("authorization:") or h.to_lower().begins_with("x-remote-control-token:"):
+			has_auth = true
+	if not has_auth:
+		var tok := String(ProjectSettings.get_setting("blazium/remote_control/token", ""))
+		if not tok.is_empty():
+			req_headers.append("Authorization: Bearer " + tok)
+	err = client.request(method, path, req_headers, body)
 	if err != OK:
 		return {"code": 0, "body": "", "error": "request failed: %s" % err}
 
