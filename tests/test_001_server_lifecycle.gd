@@ -7,7 +7,10 @@ func _after_each():
 func test_001_lifecycle():
 	assert_true(ClassDB.class_exists("RemoteControlServer"), "RemoteControlServer class registered")
 	assert_true(ClassDB.class_exists("RemoteControlRegistry"), "RemoteControlRegistry class registered")
-	assert_false(RemoteControlServer.is_started(), "Server starts stopped")
+	# project.godot enables auto-start and earlier suites may stop the server.
+	if RemoteControlServer.is_started():
+		RemoteControlServer.stop()
+	assert_false(RemoteControlServer.is_started(), "Server is stopped before manual start")
 
 	var err = RemoteControlServer.start()
 	assert_eq(err, OK, "start() succeeds")
